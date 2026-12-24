@@ -1,12 +1,12 @@
 # SigmaOS-ufw — Status, Connections & AI Agent Rules
 
-> **Last Inspected:** 2026-12-23 · **License:** `GPL-3.0-or-later` · **Maturity:** `Scaffold`
+> **Last Inspected:** 2026-12-23 · **License:** `GPL-3.0-or-later` · **Maturity:** `Beta`
 
 ## 1. Current Working Status
 
 - **Description:** Uncomplicated firewall policy frontend over nftables for SigmaOS
 - **Category / Domain:** `system` (Security, Sandboxing & Identity)
-- **Primary Language:** `Rust` · **Source Files:** 2 (320 non-empty LOC) · **Dedicated Test Files:** 1
+- **Primary Language:** `Rust` · **Source Files:** 2 · **Dedicated Test Files:** 1
 - **Rust Safety Guard (`#![forbid(unsafe_code)]`):** Yes
 
 ## 2. Connections

@@ -1,7 +1,7 @@
 [component]
 name = "SigmaOS-ufw"
 tier = 2
-stability = "scaffold"
+stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "Uncomplicated firewall policy frontend over nftables for SigmaOS"
@@ -12,6 +12,6 @@ provides = ["ufw","firewall-cli"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Beta"
+test_evidence = "cargo test: 5 AAA tests (nftables compile, CIDR/port validation, JSON store round-trip, corrupt-store failure path); cargo clippy -D warnings clean; cargo fmt --check clean"
+next_milestone = "nftables --check dry-run validation, application profiles, and live nft -f apply path"

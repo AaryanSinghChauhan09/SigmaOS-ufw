@@ -7,7 +7,9 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+use serde::{Deserialize, Serialize};
 use std::net::IpAddr;
+use std::path::Path;
 
 /// Errors raised by firewall policy validation and rule compilation.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -24,10 +26,29 @@ pub enum UfwError {
     /// Invalid rule action.
     #[error("invalid action '{0}'")]
     InvalidAction(String),
+    /// Invalid rule index for delete operations.
+    #[error("no rule at index {0}")]
+    InvalidRuleIndex(usize),
+    /// Config file I/O or (de)serialization failure.
+    #[error("config store error: {0}")]
+    Store(String),
+}
+
+impl From<std::io::Error> for UfwError {
+    fn from(e: std::io::Error) -> Self {
+        Self::Store(e.to_string())
+    }
+}
+
+impl From<serde_json::Error> for UfwError {
+    fn from(e: serde_json::Error) -> Self {
+        Self::Store(e.to_string())
+    }
 }
 
 /// Default chain policy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Policy {
     /// Drop unmatched packets silently.
     Deny,
@@ -49,7 +70,8 @@ impl Policy {
 }
 
 /// Rule action.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum RuleAction {
     /// Accept matching traffic.
     Allow,
@@ -75,7 +97,8 @@ impl RuleAction {
 }
 
 /// Transport protocol.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Protocol {
     /// TCP (`tcp`).
     Tcp,
@@ -98,7 +121,7 @@ impl Protocol {
 }
 
 /// Single firewall rule.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FirewallRule {
     /// Allow, deny, reject, or limit.
     pub action: RuleAction,
@@ -113,7 +136,7 @@ pub struct FirewallRule {
 }
 
 /// Complete firewall policy state.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FirewallConfig {
     /// Whether firewall enforcement is active.
     pub enabled: bool,
@@ -231,4 +254,50 @@ pub fn compile_nftables(cfg: &FirewallConfig) -> Result<String, UfwError> {
     ));
     out.push_str("}\n");
     Ok(out)
+}
+
+impl FirewallConfig {
+    /// Append a validated rule to the policy.
+    pub fn add_rule(&mut self, rule: FirewallRule) {
+        self.rules.push(rule);
+    }
+
+    /// Remove the rule at `index` (0-based). Returns `None` if out of range.
+    pub fn remove_rule(&mut self, index: usize) -> Option<FirewallRule> {
+        if index < self.rules.len() {
+            Some(self.rules.remove(index))
+        } else {
+            None
+        }
+    }
+
+    /// Load policy from a JSON config file; missing file yields defaults.
+    pub fn load(path: &Path) -> Result<Self, UfwError> {
+        match std::fs::read_to_string(path) {
+            Ok(text) => Ok(serde_json::from_str(&text)?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) => Err(e.into()),
+        }
+    }
+
+    /// Persist policy to a JSON config file (pretty-printed, atomic-ish).
+    pub fn save(&self, path: &Path) -> Result<(), UfwError> {
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        let text = serde_json::to_string_pretty(self)?;
+        std::fs::write(path, format!("{text}\n"))?;
+        Ok(())
+    }
+
+    /// One-line human summary for `status` output.
+    pub fn summary(&self) -> String {
+        let state = if self.enabled { "active" } else { "inactive" };
+        format!(
+            "Status: {state}\nDefault: deny (incoming), allow (outgoing)\nRules: {}",
+            self.rules.len()
+        )
+    }
 }
