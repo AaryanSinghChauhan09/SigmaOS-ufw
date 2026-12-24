@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.75"
 authors = ["SigmaOS Contributors"]
-description = "SigmaOS component: SigmaOS-ufw"
+description = "Uncomplicated firewall policy frontend over nftables for SigmaOS"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-ufw"
 license = "GPL-3.0-or-later"
-keywords = ["sigmaos", "os", "systems"]
+keywords = ["sigmaos", "firewall", "nftables", "security"]
 categories = ["os"]
 publish = false
 
@@ -16,17 +16,13 @@ name = "sigmaos_ufw_lib"
 path = "src/lib.rs"
 crate-type = ["rlib"]
 
+[[bin]]
+name = "sigmaos-ufw"
+path = "src/main.rs"
+
 [dependencies]
 thiserror = "1.0"
 log = "0.4"
 
 [dev-dependencies]
 pretty_assertions = "1.4"
-
-[features]
-default = []
-
-[profile.release]
-opt-level = 3
-lto = true
-codegen-units = 1
