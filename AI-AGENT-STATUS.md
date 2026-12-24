@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-ufw
 - **Description:** Uncomplicated firewall policy frontend over nftables for SigmaOS
-- **Implementation:** Rust — 3 source file(s), ~405 LOC
-- **Language:** rust · **Maturity:** Scaffold
+- **Implementation:** Rust — 3 source file(s), ~726 LOC
+- **Language:** rust · **Maturity:** Beta
 - **Tests:** `tests/` present · **CI workflows:** 1
-- **Last commit:** chore: scaffold SigmaOS-ufw component (2026-12-23)
-- **Working tree:** 12 uncommitted change(s)
+- **Last commit:** Add persistent policy store and subcommand CLI (2026-12-24)
+- **Working tree:** clean
 
 ## Connection status
 
@@ -25,11 +25,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 ## What's next
 
-- **Declared maturity:** `Scaffold`
-- **Next milestone:** Hardware and runtime integration
-- **Test evidence:** Compiles and passes AAA unit tests
-- Declared next milestone: Hardware and runtime integration
-- Implement the declared `[contract] provides` surface with real, tested code — no placeholders (see AGENTS.md).
+- **Declared maturity:** `Beta`
+- **Next milestone:** nftables --check dry-run validation, application profiles, and live nft -f apply path
+- **Test evidence:** cargo test: 5 AAA tests (nftables compile, CIDR/port validation, JSON store round-trip, corrupt-store failure path); cargo clippy -D warnings clean; cargo fmt --check clean
+- Declared next milestone: nftables --check dry-run validation, application profiles, and live nft -f apply path
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
 - Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
 
 ## AI agent rules for future development
