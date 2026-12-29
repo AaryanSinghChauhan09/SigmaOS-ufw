@@ -1,8 +1,22 @@
 # SigmaOS-ufw
 
-Uncomplicated firewall policy frontend over `nftables` for SigmaOS.
+Uncomplicated firewall policy frontend over nftables for SigmaOS
 
-## Architecture
-- `src/lib.rs`: port/CIDR/protocol validation and atomic `nftables` script compiler (`compile_nftables`).
-- `src/main.rs`: `sigmaos-ufw` CLI (`allow|deny|reject|limit`, `--from CIDR`, `--dry-run`, `--json`).
-- `tests/ufw_tests.rs`: 2 AAA integration tests.
+## Overview
+
+`SigmaOS-ufw` — Uncomplicated firewall policy frontend over nftables for SigmaOS. It follows the fleet-wide
+engineering principles: single responsibility, fail-fast errors, secure
+defaults, AAA-tested code, and SigmaOS identity only.
+
+## Component Contract
+
+See `COMPONENT.toml` for the machine-readable contract (`provides`,
+`depends_on`, maturity). See `AGENTS.md` for agent/contributor rules.
+
+## Pages
+
+- [SIGMAOS-UFW_Wiki](SIGMAOS-UFW_Wiki.md) — component details and verification
+
+## See Also
+
+- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector and registry
