@@ -74,6 +74,7 @@ Maintainer: SigmaOS Contributors <sigmaos@users.noreply.github.com>
 Section: utils
 Priority: optional
 Depends: libc6
+Recommends: nftables
 Description: Uncomplicated firewall policy frontend over nftables for SigmaOS
  SigmaOS-ufw — Uncomplicated firewall policy frontend compiling to nftables.
 CTL
