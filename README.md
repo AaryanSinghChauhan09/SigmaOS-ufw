@@ -3,7 +3,7 @@
 - **Description:** Uncomplicated firewall policy frontend over nftables for SigmaOS
 - **Language:** rust · **Maturity:** Beta
 - **Implementation:** Rust crate — 2 source file(s), ~601 non-empty LOC
-- **Tests:** `tests/` present
+- **Tests:** `tests/` present · ships a `.deb` via `scripts/build-deb.sh`
 - **Provides:** `ufw`, `firewall-cli`
 
 ## Next milestone
@@ -20,6 +20,11 @@ cargo test: 5 AAA tests (nftables compile, CIDR/port validation, JSON store roun
 cargo build --release
 cargo run --release --
 # or install: cargo install --path .
+```
+
+```sh
+scripts/build-deb.sh        # emits ./<pkg>_<ver>_*.deb
+sudo apt install ./*.deb      # Debian-track install
 ```
 
 ## What's next
